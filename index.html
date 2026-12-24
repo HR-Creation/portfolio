@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <style>
+            :root {
+                --bg-dark: #0e153a;
+                --sidebar-bg: #181818;
+                --bg-light: #2ba8a4;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            section {
+                background-color: var(--bg-dark);
+            }
+
+            body {
+                color: white;
+                overflow-x: hidden;
+            }
+
+            #preloader {
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                position: fixed;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+                flex-direction: column;
+            }
+
+            #preloader.show {
+                display: flex;
+            }
+
+            .loader-box {
+                text-align: center;
+            }
+
+            .loader-box p {    
+                font-family: DynaPuff;
+                margin-top: -18px;
+                font-size: 15px;
+            }
+
+            .loader-img {
+                width: 120px;
+                height: 120px;
+                border-radius: 50;
+                margin: auto;
+            }
+
+            /* Sidebar Navigation */
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 68px;
+                height: 100vh;
+                background: var(--sidebar-bg);
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                align-items: center;
+                z-index: 1000;
+            }
+
+            .brand-logo {
+                width: 100%;
+                padding: 16px 0;
+                text-align: center;
+                background-color: var(--bg-light);
+                text-decoration: none;    
+            }
+
+            .brand-logo span {
+                font-weight: 800;
+                font-size: 1.5rem;
+                letter-spacing: -2px;
+                color: var(--bg-light);
+            }
+
+            .nav-icons, .social-icons {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                align-items: center;
+                gap: 10px;
+            }
+            .nav-btn {
+                position: relative;
+                width: 100%;
+                height: 50px;
+                background: none;
+                border: none;
+                color: #6b7280;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: color 0.25s;
+            }
+            .nav-btn i {
+                font-size: 1.2rem;
+                transition: opacity 0.25s;
+            }
+            .nav-btn::after {
+                content: attr(data-label);
+                position: absolute;
+                font-size: 0.62rem;
+                letter-spacing: 1px;
+                font-weight: 600;
+                color: var(--bg-light);
+                opacity: 0;
+                transition: opacity 0.25s;
+                text-transform: uppercase;
+            }
+            .nav-btn:hover i,
+            .nav-btn.active i {
+                color: var(--bg-light);
+            }
+            .nav-btn:hover i {
+                opacity: 0;
+            }
+            .nav-btn:hover::after {
+                opacity: 1;
+            }
+            .social-icons {
+                padding-bottom: 18px;
+                gap: 14px;
+            }
+            .social-icons a {
+                color: #6b7280;
+                font-size: 1rem;
+                transition: color 0.25s;
+            }
+            .social-icons a:hover {
+                color: var(--bg-light);
+            }
+
+            /* Main Content */
+            .main-content {
+                margin-left: 68px;
+                min-height: 100vh;
+            }
+
+            .page-section {
+                display: none;
+                min-height: 100vh;
+                position: relative;
+                padding: 60px 5%;
+            }
+
+            .page-section.active {
+                display: flex;
+                align-items: center;
+            }
+
+
+            .html-tag {
+                font-family: 'Caveat', cursive;
+                font-size: 1.2rem;
+                color: white;
+                position: absolute;
+                opacity: 0.5;
+            }
+
+            #home {
+                padding: 0;
+                position: relative;
+                overflow: hidden;
+                flex-direction: column;
+            }
+
+            .watermark-wrapper {
+                position: absolute;
+                left: 45%;
+                top: 15%;
+                transform: translate(-50%, -50%);   
+                z-index: 5;
+            }
+
+            .watermark {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 180px;
+                height: 180px; 
+                border-radius: 50%;
+                background: rgba(9, 13, 83, 0.1);
+                animation: scale 10s ease-out infinite;
+            }
+
+            .watermark::after{
+                content: "";
+                position: absolute;
+                inset: -5px;
+                border-radius: 50%;
+                border: 2px dashed var(--bg-dark);
+                pointer-events: none;
+                opacity: 0.3;
+                animation: rotate 12s linear infinite;   
+            }
+
+            .watermark-wrapper img {
+                width: 70%;
+                height: 90%;
+                object-fit: cover;
+                opacity: 0.3;    
+            }
+
+            .banner {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: var(--bg-light);
+                clip-path: polygon(0 0, 100% 0, 100% 50%, 0 85%);
+                z-index: 1;
+            }
+
+            .banner img {
+                max-height: 450px;
+                width: auto;
+                object-fit: cover;
+                filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.18));
+                position: relative;
+                left: 62%;
+                display: inline;
+            }
+
+            /* Responsive */
+
+            @media (min-width: 910px) {
+                .banner-heading {
+                    font-size: 3.5rem;
+                }
+            }
+
+            @media (min-width: 729){
+                .banner img {
+                    display: none;
+                }        
+            }
+
+            .banner-content {
+                position: relative;
+                width: 100%;
+                z-index: 3;
+                padding-top: 5%;
+                flex: 1;
+            }
+
+            .banner-button {
+                position: relative;
+                z-index: 3;
+                display: flex;
+                justify-content: flex-end;
+                gap: 14px;
+                margin-top: 80%;
+                padding-bottom: 12%;
+                padding-right: 5%;
+            }
+
+            .banner-heading {
+                padding-left: 20px;
+                font-family: Kavoon;
+                font-size: 4rem;
+            }
+
+            .banner-heading span:hover {    
+                animation: color 3s linear infinite;
+            }
+
+            .banner-subheading {    
+                padding-left: 20px;
+                font-family: Special Elite;
+                font-size: 1.5rem;
+            }
+
+            .btn-outline-light-custom {
+                border: 1.5px solid white;
+                color: white;
+                padding: 10px 26px;
+                border-radius: 4px;
+                background: transparent;
+                font-size: 0.9rem;
+                font-weight: 500;
+                transition: all 0.25s;
+            }
+
+            .btn-outline-light-custom:hover {
+                background: var(--bg-light);
+                color: var(--bg-dark);
+            }
+
+            /* ABOUT & SKILLS HEADINGS */
+            .section-heading {
+                margin-top: 2%;
+                font-family: Margarine;
+                font-size: 4rem;
+                color: var(--bg-light);
+            }
+            .section-text {
+                font-family: Basic;
+                color: white;
+            }
+
+            #dotCanvas {
+                width: 100%;
+                max-width: 360px;
+                height: 360px;
+                display: block;
+                margin: 0 auto;
+            }
+
+            /* Skill Cloud Canvas */
+            #skillCanvas {
+                width: 100%;
+                max-width: 500px;
+                height: 460px;
+                display: block;
+                margin: 0 auto;
+                cursor: grab;
+            }
+
+            /* PROJECTS SECTION */
+            #projects{
+                padding: 0;
+            }
+
+            #projects .card {
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-sizing: border-box;
+            cursor: pointer;
+            color: white;
+            border-color: none;
+            }
+
+            .card-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transform: translateY(50%);
+            transition: transform 1s ease;
+            }
+
+            .card-img {
+                width: 100%;
+                height: 200px;
+                object-fit: cover;
+                transition: width 0.5s ease, height 0.5s ease;
+            }
+
+            .card-title {
+                margin-top: 10px;
+                font-size: 2rem;
+                font-family: Faculty Glyphic;
+            }
+
+            .card-details {
+            opacity: 0;
+            transform: translateY(20px);
+            text-align: center;
+            margin-top: 12px;
+            transition: opacity 1s ease, transform 1s ease;
+            pointer-events: none;
+            font-family: Basic;
+            }
+
+            .card-details ul li{
+                text-align: left;
+                color: var(--bg-light);
+            }
+
+            .card-details ul li a {
+                text-decoration: none;    
+                color: var(--bg-light);
+            }
+
+            .card-details ul li a:hover{
+                color: white;
+            }
+
+            .end-lebel {
+                position: relative;
+                font-size: 2rem;
+                font-family: Passions Conflict;
+                right: 5px;
+                bottom: 5px;
+                opacity: 0.3;
+                pointer-events: none;
+            }
+
+            .card:hover .card-header {
+            transform: translateY(0);
+            }
+
+            .card:hover .card-details {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            transition-delay: 0.1s;
+            }
+
+
+            /* CONTACT SECTION */
+            #contact {
+            padding: 20px;
+            }
+
+            .contact-form-col {
+                padding: 60px 8%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                min-height: 100vh;
+            }
+
+            .contact-input { 
+                padding: 12px 15px;
+                border-radius: 3px;
+                font-size: 0.9rem;
+            }
+
+            .contact-input:focus {
+                border-color: var(--bg-light);
+                box-shadow: none;
+            }
+
+            .btn-send {
+                border: 1.5px solid var(--bg-light);
+                color: var(--bg-light);
+                background: transparent;
+                padding: 10px 32px;
+                letter-spacing: 2px;
+                font-size: 0.85rem;
+                font-weight: 600;
+                transition: all 0.25s;
+            }
+            .btn-send:hover {
+                background: var(--bg-light);
+                color: var(--bg-dark);
+            }
+
+            /* Animations */
+
+            @keyframes rotate {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            @keyframes scale {
+                80% {
+                    transform: scale(1);
+                    opacity: 0.3;
+                }
+                100% {
+                    transform: scale(2);
+                    opacity: 0;
+                }    
+            }
+
+            @keyframes color {   
+                25% {
+                    color: red;
+                }
+                75% {
+                    color: green;
+                }
+                100% {
+                    color: blue;
+                }
+            }
+
+        </style> 
+        
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />  
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Basic&family=Caveat:wght@400..700&family=DynaPuff:wght@400..700&family=Faculty+Glyphic&family=Kavoon&family=Margarine&family=Passions+Conflict&family=Special+Elite&display=swap" rel="stylesheet">
+        
+        <title>Hridoy | Portfolio </title>          
+    </head>
+
+    <body>
+
+        <!-- Loader -->
+        <div id="preloader" class="load">
+            <div class="loader-box">
+            <div class="loader-img">
+                <img src="https://i.ibb.co.com/DD36mZdq/load.gif" border="0" alt="thinking-man.png" class="img-fluid">        
+            </div>
+            <p class="text-white">Hridoy is Thinking...</p>      
+            </div>
+        </div>
+
+        <!-- Side Bar -->
+        <aside class="sidebar">
+            <a href="#home" class="brand-logo" onclick="navigateTo('home'); return false;">
+                <img src="https://i.ibb.co.com/fYxSkQNx/hr-logo.png" border="0" alt="hr-logo.png" class="img-fluid">
+            </a>
+
+            <nav class="nav-icons">
+                <button class="nav-btn active" data-target="home" data-label="Home" onclick="navigateTo('home')">
+                    <i class="fa-solid fa-house"></i>
+                </button>
+                <button class="nav-btn" data-target="about" data-label="About" onclick="navigateTo('about')">
+                    <i class="fa-solid fa-user"></i>
+                </button>
+                <button class="nav-btn" data-target="skills" data-label="Skills" onclick="navigateTo('skills')">
+                    <i class="fa-solid fa-code"></i>
+                </button>
+                <button class="nav-btn" data-target="projects" data-label="Projects" onclick="navigateTo('projects')">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+                <button class="nav-btn" data-target="contact" data-label="Contact" onclick="navigateTo('contact')">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </nav>
+
+            <div class="social-icons">
+                <a href="https://www.facebook.com/Mr.Hridoy.43/" target="_blank" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="https://www.linkedin.com/in/hridoydash43/" target="_blank" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+        </aside>
+
+
+        <main class="main-content">
+            <!-- 1. HOME -->
+
+            <section id="home" class="page-section active"> 
+
+                <div class="banner"> 
+                    <img src="https://i.ibb.co.com/HLDMBdTK/banner.png" border="0" alt="hr-banner.png" class="img-fluid person-img"/> 
+                </div>
+
+                <div class="watermark-wrapper">
+                    <div class="watermark">
+                        <img src="https://i.ibb.co.com/fYxSkQNx/hr-logo.png" border="0" alt="hr-logo.png" class="img-fluid">
+                    </div>
+                </div>           
+                
+
+                <!-- Main Container -->
+                <div class="container-fluid banner-content">
+                    <div class="row align-items-center justify-content-between">
+                        <span class="html-tag" style="top: 10px; left: 10px;">&lt;body&gt;</span>
+                        
+                        <div class="col-md-8">                         
+                            
+                             
+                            <h1 class="banner-heading"> 
+                                <span class="html-tag" style="position: relative;">&lt;h1&gt;</span> <br>                             
+                                <span>H</span><span>i</span><span>,</span><br />
+                                <span>I</span><span>'</span><span>m</span> 
+                                <span>H</span><span>r</span><span>i</span><span>d</span><span>o</span><span>y</span><span>,</span><br/>
+                                <span>W</span><span>e</span><span>b</span> 
+                                <span>D</span><span>e</span><span>v</span><span>e</span><span>l</span><span>o</span><span>p</span><span>e</span><span>r</span>
+                                
+                                <span class="html-tag" style="position: relative;">&lt;/h1&gt;</span>
+                            </h1>
+                            <p class="banner-subheading">Python Django &amp; React JS</p>
+                        </div>    
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <div class="row align-items-end banner-button">
+                        <div class="col-lg-4 d-flex justify-content-center justify-content-md gap-3">
+                    
+                            <button class="btn-outline-light-custom" onclick="navigateTo('contact')">Contact me!</button>
+                            <a href="https://drive.google.com/file/d/1na_gi8GUakFF9aNzV5FHAGvPJZVdcBsj/view?usp=sharing" class="btn-outline-light-custom text-decoration-none" download>Download Resume</a>
+
+                        </div>
+                    </div>                    
+                </div>
+                <span class="html-tag" style="bottom: 10px; left: 10px;">&lt;/body&gt;</span>
+            </section>
+
+
+            <!-- 2. ABOUT ME -->
+            <section id="about" class="page-section">
+                <div class="container-fluid">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">                            
+                            <span class="html-tag" style="top: 10px; left: 10px;">&lt;body&gt;</span>
+                            <div class="row">
+                                <span class="html-tag" style="position: relative;">&lt;h1&gt;</span>
+                                <h2 class="section-heading">About me</h2>
+                                <span class="html-tag" style="position: relative;">&lt;/h1&gt;</span>
+                            </div>
+                            <div class="row">
+                                <span class="html-tag" style="position: relative;">&lt;p&gt;</span>
+                                <div class="section-text">
+                                <p>Professionally connected with the web development industry and information technology for many years.</p>
+                                <p>I am a Student of computer technology. I am always trying to learn something new. Well organized person. Fan of TKSS, Movie lover &amp; &lt;coding&gt; is my passion. I am an easy learner &amp; good thinker also.</p>
+                                <p>Well organized person, problem solver, independent employee with high attention to detail. Working on ambitious projects with positive people.</p>
+                                </div>
+                                <span class="html-tag" style="position: relative;">&lt;/p&gt;</span>                                
+                            </div>
+                            <span class="html-tag" style="bottom: 10px; left: 10px;">&lt;/body&gt;</span>
+                        </div>
+
+                        <div class="col-md-6 text-center mt-5 mt-lg-0">
+                            <canvas id="dotCanvas" width="360" height="360"></canvas>
+                        </div>  
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. SKILLS & EXPERIENCE -->
+            <section id="skills" class="page-section">
+                <div class="container-fluid">
+                    <div class="row">
+                        <span class="html-tag" style="top: 10px; left: 10px;">&lt;body&gt;</span>
+                        <div class="col-md-6">
+                            <span class="html-tag" style="position: relative;">&lt;h1&gt;</span>
+                            <h2 class="section-heading">Skills &amp; Experience</h2>
+                            <span class="html-tag" style="position: relative;">&lt;/h1&gt;</span>
+                            
+                            
+                            <div class="section-text">
+                            <span class="html-tag" style="position: relative;">&lt;p&gt;</span>
+                            <p>The main area of my expertise is Back End Developer (logical part of the web). I also do Full Stack Development.</p>
+                            <p>I have knowledge of PHP, Laravel, HTML, CSS, Bootstrap &amp; JS. Building small and medium web apps with user friendly interface using custom plugins, features, animations and native coding interactive layouts.</p>
+                            <p>I have live experience of develop some full-stack websites like: corporate-website, billing-site, admin-control-site, CMS, portfolio etc.</p>
+                            <p>
+                                Visit my <a href="https://linkedin.com" target="_blank" style="color: var(--bg-light);">LinkedIn</a> profile for more details or just
+                                <a href="#contact" style="color: var(--bg-light);" onclick="navigateTo('contact'); return false;">contact me</a>. <br>
+                                <span class="html-tag" style="position: relative;">&lt;/p&gt;</span>  
+                            </p>
+                                                           
+                            </div>
+                            <span class="html-tag" style="bottom: 10px; left: 10px;">&lt;/body&gt;</span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <canvas id="skillCanvas" width="600" height="600"></canvas>
+                        </div>
+                    </div>
+                </div>  
+            </section>
+
+            <!-- 4. PROJECTS -->
+            <section id="projects" class="page-section">
+
+                <div class="container-fluid">
+                    <span class="html-tag" style="top: 10px; left: 10px;">&lt;body&gt;</span>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-content">
+                                    <div class="card-header">
+                                        <img src="https://i.ibb.co.com/pYJ2ZZ9/web.jpg" border="0" alt="web-development.jpg" class="card-img">                                        
+                                        <h1 class="card-title">Web Development</h1>
+                                    </div>                                
+                                
+                                    <div class="card-details">                                
+                                        <p class="card-text">
+                                            Web Development is my First Subject. I like to do logical part of a
+                                            Webproject. Basically I worked a lot in php, besides I also do some
+                                            designing part using HTML, CSS, Bootstrap and JavaScript. Here are
+                                            Some my Projects...
+
+                                            <ul>
+                                                <li><a href="https://www.facebook.com/share/v/1AQcBuhzX8/">Sumon Networks</a></li>
+                                            </ul>
+                                        </p>
+                                        <span class="end-lebel">&lt;click to visit&gt;</span>                                  
+                                    </div>
+                                </div>                                                                                                  
+                            </div>                            
+                        </div>
+
+                        <div class="col-md-4">  
+                            <div class="card">
+                                <div class="card-content">
+                                    <div class="card-header">
+                                        <img src="https://i.ibb.co.com/SXvSVVn8/graphic.jpg" border="0" alt="graphic-design.jpg" class="card-img">
+                                        <h1 class="card-title">Graphics Design</h1>
+                                    </div>
+                                    
+                                    <div class="card-details">
+                                        <p class="card-text">
+                                            I have some knowledge about Graphics Design also. I can Make Logo,
+                                            Poster, Digital Banner &amp; Vector Art. I like to do lots of things.
+                                            Graphics is also my Second Favourite Subject. Here are Some of My
+                                            Works...
+
+                                            <ul>
+                                                <li><a href="https://www.facebook.com/hr.creation.43/">Logos</a></li>
+                                                <li><a href="https://www.facebook.com/hr.creation.43/">Visiting Cards</a></li>
+                                                <li><a href="https://www.facebook.com/hr.creation.43/">Packages</a></li>
+                                                <li><a href="https://www.facebook.com/hr.creation.43/">Vector Arts</a></li>
+                                            </ul>
+                                        </p>
+                                        <span class="end-lebel">&lt;click to visit&gt;</span>                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-content">
+                                    <div class="card-header">
+                                        <img src="https://i.ibb.co.com/qFDj691Z/3d.jpg" border="0" alt="3d-image.jpg" class="card-img">
+                                        <h1 class="card-title">3D Animation</h1>
+                                    </div>                                
+                                
+                                    <div class="card-details">
+                                        <p class="card-text">
+                                            3D Animation is a Facinating Subject. It's Attract me since my
+                                            childhood. That's why I learned 3D animation making. Blender is a very
+                                            user friendly software to make 3D Character. Here are Some of my
+                                            Works...
+                                            <ul>
+                                                <li><a href="https://www.facebook.com/reel/1262323144110122">Sad Wooden Man</a></li>
+                                                <li><a href="https://www.facebook.com/reel/1283268122015624">Startled Boy</a></li>
+                                            </ul>
+                                        </p>
+                                        <span class="end-lebel">&lt;click to visit&gt;</span>                                  
+                                    </div>
+                                </div>                             
+                            </div>                            
+                        </div>
+                    </div>
+                    <span class="html-tag" style="bottom: 10px; left: 10px;">&lt;/body&gt;</span>
+                </div>
+            </section>
+
+            <!-- 5. CONTACT ME -->
+            <section id="contact" class="page-section">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <span class="html-tag" style="top: 10px; left: 10px;">&lt;body&gt;</span>
+
+                            <span class="html-tag" style="position: relative; top: 20px;">&lt;h1&gt;</span>
+                            <h2 class="section-heading">Contact me</h2>
+                            <span class="html-tag" style="position: relative; top: -15px;">&lt;/h1&gt;</span>
+                            
+                            <p class="section-text">
+                                I am interested in freelance opportunities – especially ambitious or large projects. However, if you have other request or question, don't hesitate to contact me using below form either.
+                            </p>
+                            <span class="html-tag" style="position: relative;">&lt;form&gt;</span>
+                            <form id="contactForm" onsubmit="handleContactSubmit(event)">                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <input type="text" class="form-control contact-input" placeholder="Name" required />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <input type="email" class="form-control contact-input" placeholder="Email" required />
+                                    </div>
+                                </div>
+                        
+                                <div class="mb-3">
+                                    <input type="text" class="form-control contact-input" placeholder="Subject" required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <textarea class="form-control contact-input" rows="4" placeholder="Message" required></textarea>
+                                </div>
+
+                                <div class="text-end">
+                                    <button type="submit" class="btn-send">SEND</button>
+                                </div>
+                            </form>
+                            <span class="html-tag" style="position: relative;">&lt;/form&gt;</span>
+                            
+                            <span class="html-tag" style="bottom: 10px; left: 10px;">&lt;/body&gt;</span>
+
+                            <div id="formFeedback" class="mt-3 text-info small" style="display: none;">
+                                Message sent successfully!
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3653.5993625221104!2d90.54399527434062!3d23.690281291083746!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b5e08dfc3519%3A0x1dcb2171735443b9!2z4Kau4Kam4Kao4Kaq4KeB4KawIOCmrOCmvuCmuCDgprjgp43gpp_gp43gpq_gpr7gpqjgp43gpqE!5e0!3m2!1sbn!2sbd!4v1797989597793!5m2!1sbn!2sbd" 
+                            width="100%" height="580vh" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://kit.fontawesome.com/YOUR_KIT_CODE.js" crossorigin="anonymous"></script>
+        <script>
+            /* Navigation with Preloader */
+            function navigateTo(sectionId) {
+                const preloader = document.getElementById('preloader');
+                preloader.classList.add('show');
+
+                setTimeout(() => {
+                document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+                document.getElementById(sectionId).classList.add('active');
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.target === sectionId);
+                });
+
+                preloader.classList.remove('show');
+                }, 350);
+            }
+
+            /* Contact Form Handler */
+            function handleContactSubmit(e) {
+                e.preventDefault();
+                document.getElementById('formFeedback').style.display = 'block';
+                e.target.reset();
+                setTimeout(() => {
+                document.getElementById('formFeedback').style.display = 'none';
+                }, 4000);
+            }
+
+            /* Name Dot Matrix */
+            const dotCanvas = document.getElementById('dotCanvas');
+            const dotCtx = dotCanvas.getContext('2d');
+            const letters = ['H', 'R', 'I', 'D', 'O', 'Y'];
+            let letterIdx = 0;
+
+            const size = 360;
+            const gap = 5;
+            const dotSize = 3.6;
+
+            const off = document.createElement('canvas');
+            off.width = size;
+            off.height = size;
+            const octx = off.getContext('2d');
+
+            function sampleLetterDots(ch) {
+            octx.clearRect(0, 0, size, size);
+            octx.fillStyle = '#fff';
+            octx.font = 'italic bold 265px Georgia, "Times New Roman", serif';
+            octx.textAlign = 'center';
+            octx.textBaseline = 'middle';
+            octx.fillText(ch, size / 2, size / 2 + 14);
+
+            const img = octx.getImageData(0, 0, size, size).data;
+            const dots = [];
+            const cx = size / 2;
+            const cy = size / 2 + 14;
+
+            for (let y = 0; y < size; y += gap) {
+                for (let x = 0; x < size; x += gap) {
+                const i = (y * size + x) * 4;
+                if (img[i + 3] > 60) {
+                    const dx = x - cx;
+                    const dy = y - cy;
+                    const dist = Math.hypot(dx, dy);
+                    const angle = Math.atan2(dy, dx);
+                    dots.push({ x, y, dist, angle, phase: Math.random() * Math.PI * 2 });
+                }
+                }
+            }
+            return dots;
+            }
+
+            let currentDots = sampleLetterDots(letters[0]);
+            let targetDots = currentDots;
+            let animStart = 0;
+            let animDuration = 0;
+            let isAnimating = false;
+
+            function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+            }
+
+            function renderFrame(now) {
+            dotCtx.clearRect(0, 0, dotCanvas.width, dotCanvas.height);
+            dotCtx.fillStyle = '#e5e7eb';
+
+            const cx = size / 2;
+            const cy = size / 2 + 14;
+
+            if (!isAnimating) {
+                for (let i = 0; i < targetDots.length; i++) {
+                const d = targetDots[i];
+                dotCtx.fillRect(d.x, d.y, dotSize, dotSize);
+                }
+                requestAnimationFrame(renderFrame);
+                return;
+            }
+
+            const rawT = Math.min((now - animStart) / animDuration, 1);
+            const t = easeOutCubic(rawT);
+            const swirlStrength = (1 - t) * 1.35; // radians of vortex twist
+            const scatter = 1 - t;
+
+            const count = Math.max(currentDots.length, targetDots.length);
+            for (let i = 0; i < count; i++) {
+                const from = currentDots[i % currentDots.length];
+                const to = targetDots[i % targetDots.length];
+
+                const bx = from.x + (to.x - from.x) * t;
+                const by = from.y + (to.y - from.y) * t;
+
+                const dx = bx - cx;
+                const dy = by - cy;
+                const twist = swirlStrength * (0.4 + 0.6 * Math.sin(to.phase + t * 3));
+                const cos = Math.cos(twist);
+                const sin = Math.sin(twist);
+
+                const jitterRadius = scatter * 18 * Math.sin(to.phase * 2.1 + rawT * 6);
+                const rx = dx * cos - dy * sin + Math.cos(to.angle) * jitterRadius;
+                const ry = dx * sin + dy * cos + Math.sin(to.angle) * jitterRadius;
+
+                const px = cx + rx;
+                const py = cy + ry;
+
+                const scale = 0.72 + 0.28 * t;
+                const sz = dotSize * scale;
+                dotCtx.fillRect(px, py, sz, sz);
+            }
+
+            if (rawT >= 1) {
+                isAnimating = false;
+                currentDots = targetDots;
+            }
+
+            requestAnimationFrame(renderFrame);
+            }
+
+            function transitionToLetter(ch, duration = 850) {
+            currentDots = targetDots;
+            targetDots = sampleLetterDots(ch);
+            animStart = performance.now();
+            animDuration = duration;
+            isAnimating = true;
+            }
+
+            transitionToLetter(letters[0], 950);
+            requestAnimationFrame(renderFrame);
+
+            setInterval(() => {
+            letterIdx = (letterIdx + 1) % letters.length;
+            transitionToLetter(letters[letterIdx], 850);
+            }, 2000);
+
+
+            /* Word Cloud */
+            const skillCanvas = document.getElementById('skillCanvas');
+            const sCtx = skillCanvas.getContext('2d');
+            const skills = [
+                'Python', 'Django', 'REST API', 'OOP', 'Bootstrap', 'HTML',
+                'CSS', 'JavaScript', 'React', 'Tkinter', 'Selenium',
+                'Open CV', 'JSON', 'SQL', 'MySQL', 'Git', 'C++', 'WordPress',
+                'PHP', 'Laravel', 'Node.js', 'Vue', 'SASS', 'Linux'
+            ];
+
+            const cx = skillCanvas.width / 2;
+            const cy = skillCanvas.height / 2;
+            const radius = 175;
+            let angleX = 0.004;
+            let angleY = 0.006;
+
+            const tags = skills.map((text, i) => {
+                const phi = Math.acos(-1 + (2 * i + 1) / skills.length);
+                const theta = Math.sqrt(skills.length * Math.PI) * phi;
+                return {
+                text,
+                x: radius * Math.cos(theta) * Math.sin(phi),
+                y: radius * Math.sin(theta) * Math.sin(phi),
+                z: radius * Math.cos(phi)
+                };
+            });
+
+            skillCanvas.addEventListener('mousemove', e => {
+                const rect = skillCanvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left - cx;
+                const my = e.clientY - rect.top - cy;
+                angleY = mx * 0.00008;
+                angleX = -my * 0.00008;
+            });
+
+            function animateSkills() {
+                sCtx.clearRect(0, 0, skillCanvas.width, skillCanvas.height);
+
+                const sinX = Math.sin(angleX), cosX = Math.cos(angleX);
+                const sinY = Math.sin(angleY), cosY = Math.cos(angleY);
+
+                tags.forEach(tag => {
+                // Rotate Y
+                const x1 = tag.x * cosY - tag.z * sinY;
+                const z1 = tag.z * cosY + tag.x * sinY;
+                // Rotate X
+                const y1 = tag.y * cosX - z1 * sinX;
+                const z2 = z1 * cosX + tag.y * sinX;
+
+                tag.x = x1;
+                tag.y = y1;
+                tag.z = z2;
+
+                const scale = 320 / (320 + z2);
+                const alpha = (z2 + radius) / (2 * radius) * 0.75 + 0.25;
+                const fontSize = Math.round(13 + scale * 13);
+
+                sCtx.font = `600 ${fontSize}px Poppins, sans-serif`;
+                sCtx.fillStyle = `rgba(8, 253, 216, ${alpha})`;
+                if (['PHP', 'Bootstrap', 'JavaScript', 'CSS'].includes(tag.text)) {
+                    sCtx.fillStyle = `rgba(180, 140, 255, ${alpha})`;
+                }
+                sCtx.textAlign = 'center';
+                sCtx.textBaseline = 'middle';
+                sCtx.fillText(tag.text, cx + tag.x * scale, cy + tag.y * scale);
+                });
+
+                requestAnimationFrame(animateSkills);
+            }
+            animateSkills();
+
+
+        </script>
+        
+    </body>
+</html>
